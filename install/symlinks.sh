@@ -101,6 +101,49 @@ symlink_zsh_configs() {
     return 0
 }
 
+# Add an Include for the shared SSH agent settings to ~/.ssh/config.
+# Non-destructive: an existing ~/.ssh/config (e.g. on a work machine) is kept
+# and only gets one Include line prepended (Include must precede Host blocks).
+symlink_ssh_config() {
+    log_step "Configuring SSH agent settings..."
+
+    local snippet="${DOTFILES_DIR}/ssh/agent.conf"
+    local ssh_dir="${HOME}/.ssh"
+    local ssh_config="${ssh_dir}/config"
+    local include_line="Include ${snippet}"
+
+    if [[ ! -f "$snippet" ]]; then
+        return 0
+    fi
+
+    if is_dry_run; then
+        log_dry_run "Would add '${include_line}' to ${ssh_config}"
+        return 0
+    fi
+
+    mkdir -p "$ssh_dir"
+    chmod 700 "$ssh_dir"
+
+    if [[ -f "$ssh_config" ]] && grep -qxF "$include_line" "$ssh_config"; then
+        log_info "SSH agent settings already included in ${ssh_config}"
+        return 0
+    fi
+
+    local tmp
+    tmp="$(mktemp "${ssh_dir}/config.XXXXXX")"
+    {
+        echo "# Shared SSH settings from dotfiles"
+        echo "$include_line"
+        echo
+        if [[ -f "$ssh_config" ]]; then cat "$ssh_config"; fi
+    } > "$tmp"
+    chmod 600 "$tmp"
+    mv "$tmp" "$ssh_config"
+    log_success "Added SSH agent settings Include to ${ssh_config}"
+
+    return 0
+}
+
 symlink_git_configs() {
     log_step "Linking git configuration..."
 
@@ -336,6 +379,7 @@ create_all_symlinks() {
     symlink_zsh_configs
     symlink_git_configs
     symlink_gpg_config
+    symlink_ssh_config
     symlink_tmux_config
     symlink_ripgrep_config
     symlink_bin_scripts
@@ -417,7 +461,7 @@ restore_from_backup() {
     remove_symlinks
 
     # Copy files back
-    cp -r "${backup_dir}"/. "${HOME}/"
+    cp -R "${backup_dir}"/. "${HOME}/"
 
     log_success "Restored from backup"
     return 0

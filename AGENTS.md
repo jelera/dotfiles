@@ -1009,6 +1009,8 @@ See `config/keyd/README.md` for detailed documentation, advanced configuration e
 
 **Per-machine signing key**: `install.sh` (`configure_git_signing`) writes the key to `~/.gitconfig.local`, never the tracked `git/gitconfig`, so personal and work machines can differ. Order: existing `user.signingkey` is kept > GPG secret key (GPG signing) > `~/.ssh/id_ed25519.pub` (first of `id_ed25519`, `id_ecdsa`, `id_rsa`; SSH signing, no passphrase prompts; the installer registers it on GitHub as a *Signing Key* via `gh` when possible). Override manually with `git config --file ~/.gitconfig.local user.signingkey ...`.
 
+**SSH agent settings**: `ssh/agent.conf` (`AddKeysToAgent yes`, plus `UseKeychain yes` guarded by `IgnoreUnknown` so Linux ignores it) is pulled in by `symlink_ssh_config`, which prepends one `Include` line to `~/.ssh/config`. An existing config (e.g. on a work machine) is kept, not replaced or symlinked.
+
 **Enforcement**: the `signed-commits` pre-push hook in `lefthook.yml` blocks pushes containing commits whose signature is not good (`%G?` other than `G`/`U`).
 
 **Requirements:**
