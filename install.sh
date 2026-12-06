@@ -201,36 +201,40 @@ configure_git_credentials() {
         log_success "Configured osxkeychain credential helper for macOS"
     elif [[ "$OS" == "ubuntu" ]]; then
         # Ubuntu/Kubuntu/Xubuntu: Use libsecret with Secret Service API
-        # Works with GNOME Keyring, KWallet, and other Secret Service providers
-        if command_exists git-credential-libsecret || [[ -f /usr/share/doc/git/contrib/credential/libsecret/git-credential-libsecret ]]; then
-            # Try to find or build the credential helper
-            local helper_path="/usr/share/doc/git/contrib/credential/libsecret/git-credential-libsecret"
+        # Works with GNOME Keyring, KWallet (ksecretd), and other Secret Service providers.
+        # Ubuntu ships only the helper's source, so build it into ~/.local/bin (no sudo).
+        local helper_path="${HOME}/.local/bin/git-credential-libsecret"
+        local helper_src="/usr/share/doc/git/contrib/credential/libsecret/git-credential-libsecret.c"
 
-            if [[ ! -x "$helper_path" ]] && [[ -d "$(dirname "$helper_path")" ]]; then
-                log_info "Building git-credential-libsecret for ${OS_NAME}..."
-                (cd "$(dirname "$helper_path")" && sudo make) || log_warning "Failed to build libsecret helper"
-            fi
+        if [[ ! -x "$helper_path" ]] && command_exists git-credential-libsecret; then
+            helper_path="$(command -v git-credential-libsecret)"
+        fi
 
-            if [[ -x "$helper_path" ]]; then
-                git config --file="$gitconfig_local" credential.helper "$helper_path"
-                # shellcheck disable=SC2154
-                case "${DESKTOP_ENV:-}" in
-                    KDE)
-                        log_success "Configured libsecret credential helper for Kubuntu (KWallet)"
-                        ;;
-                    XFCE)
-                        log_success "Configured libsecret credential helper for Xubuntu (GNOME Keyring)"
-                        ;;
-                    *)
-                        log_success "Configured libsecret credential helper for Ubuntu"
-                        ;;
-                esac
-            else
-                log_warning "libsecret helper not available, using cache as fallback"
-                git config --file="$gitconfig_local" credential.helper "cache --timeout=7200"
-            fi
+        if [[ ! -x "$helper_path" ]] && [[ -f "$helper_src" ]] && command_exists gcc && command_exists pkg-config \
+            && pkg-config --exists libsecret-1 2>/dev/null; then
+            log_info "Building git-credential-libsecret for ${OS_NAME}..."
+            mkdir -p "$(dirname "$helper_path")"
+            # shellcheck disable=SC2046
+            gcc -O2 -o "$helper_path" "$helper_src" $(pkg-config --cflags --libs libsecret-1) \
+                || log_warning "Failed to build libsecret helper"
+        fi
+
+        if [[ -x "$helper_path" ]]; then
+            git config --file="$gitconfig_local" credential.helper "$helper_path"
+            # shellcheck disable=SC2154
+            case "${DESKTOP_ENV:-}" in
+                KDE)
+                    log_success "Configured libsecret credential helper for Kubuntu (KWallet)"
+                    ;;
+                XFCE)
+                    log_success "Configured libsecret credential helper for Xubuntu (GNOME Keyring)"
+                    ;;
+                *)
+                    log_success "Configured libsecret credential helper for Ubuntu"
+                    ;;
+            esac
         else
-            log_warning "libsecret not installed, using cache as fallback"
+            log_warning "libsecret helper not available (needs gcc, pkg-config, libsecret-1-dev, git source in /usr/share/doc/git), using cache as fallback"
             git config --file="$gitconfig_local" credential.helper "cache --timeout=7200"
         fi
     else
