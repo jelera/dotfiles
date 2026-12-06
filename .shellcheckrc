@@ -9,9 +9,8 @@
 # Target bash shell (requires bash 4.0+)
 shell=bash
 
-# Treat warnings as errors (fail on any issues)
-# Use --severity=warning to only show warnings and above
-severity=warning
+# Severity is not a valid .shellcheckrc directive (shellcheck >= 0.10 errors on it).
+# Pass --severity=warning on the command line instead (see lefthook.yml).
 
 # Disable following sourced files (SC1091)
 # We have proper shellcheck directives in the code

@@ -68,3 +68,17 @@ pre-push:
       skip:
         - merge
         - rebase
+
+    # Every commit being pushed must carry a good signature (G, or U = good, unknown trust)
+    signed-commits:
+      run: |
+        if git rev-parse -q --verify '@{u}' >/dev/null; then range='@{u}..HEAD'; else range='origin/main..HEAD'; fi
+        bad=$(git log --format='%h %G? %s' "$range" | awk '$2 != "G" && $2 != "U"')
+        if [ -n "$bad" ]; then
+          echo "❌ Error: unsigned or unverifiable commits (all commits must be signed):"
+          echo "$bad"
+          exit 1
+        fi
+      skip:
+        - merge
+        - rebase

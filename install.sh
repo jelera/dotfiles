@@ -241,6 +241,87 @@ configure_git_credentials() {
     log_info "Git configuration written to ${gitconfig_local}"
 }
 
+# Make sure the SSH signing key is registered on GitHub (else commits show Unverified)
+register_github_signing_key() {
+    local pubkey="$1"
+    local manual="gh auth refresh -h github.com -s admin:ssh_signing_key && gh ssh-key add ${pubkey} --type signing"
+    local material registered
+
+    if ! command_exists gh || ! gh auth status >/dev/null 2>&1; then
+        log_warning "gh not authenticated: register the key as a Signing Key to get Verified commits:"
+        log_info "  ${manual}"
+        return 0
+    fi
+
+    material="$(cut -d' ' -f2 "$pubkey")"
+    if registered="$(gh api user/ssh_signing_keys --jq '.[].key' 2>/dev/null)"; then
+        if grep -qF "$material" <<< "$registered"; then
+            log_info "Signing key already registered on GitHub"
+            return 0
+        fi
+        if gh ssh-key add "$pubkey" --type signing --title "$(hostname) signing" >/dev/null 2>&1; then
+            log_success "Registered signing key on GitHub"
+            return 0
+        fi
+    fi
+
+    log_warning "Could not register the signing key (needs the admin:ssh_signing_key scope). Run:"
+    log_info "  ${manual}"
+}
+
+# Configure Git commit signing per machine (written to ~/.gitconfig.local)
+# Preference: keep an existing choice > GPG secret key > passphrase-less SSH key.
+# The tracked gitconfig only sets commit.gpgsign = true; the key lives here so
+# the same dotfiles work on personal and work machines.
+configure_git_signing() {
+    log_step "Configuring Git commit signing..."
+
+    local gitconfig_local="${HOME}/.gitconfig.local"
+
+    if is_dry_run; then
+        log_dry_run "Would configure Git commit signing in ${gitconfig_local}"
+        return 0
+    fi
+
+    [[ -f "$gitconfig_local" ]] || touch "$gitconfig_local"
+
+    if [[ -n "$(git config --file="$gitconfig_local" user.signingkey 2>/dev/null)" ]]; then
+        log_info "Signing key already set in ${gitconfig_local}, skipping"
+        return 0
+    fi
+
+    if command_exists gpg && gpg --list-secret-keys --with-colons 2>/dev/null | grep -q '^sec:'; then
+        log_success "GPG secret key found, using GPG signing"
+        return 0
+    fi
+
+    local ssh_key="" candidate
+    for candidate in id_ed25519 id_ecdsa id_rsa; do
+        if [[ -f "${HOME}/.ssh/${candidate}.pub" ]]; then
+            ssh_key="${HOME}/.ssh/${candidate}.pub"
+            break
+        fi
+    done
+
+    if [[ -n "$ssh_key" ]]; then
+        local signers="${HOME}/.ssh/allowed_signers"
+        local email
+        email="$(git config --file="$gitconfig_local" user.email 2>/dev/null || true)"
+        git config --file="$gitconfig_local" gpg.format ssh
+        git config --file="$gitconfig_local" user.signingkey "$ssh_key"
+        if [[ -n "$email" ]]; then
+            echo "${email} $(cut -d' ' -f1,2 "$ssh_key")" > "$signers"
+            git config --file="$gitconfig_local" gpg.ssh.allowedSignersFile "$signers"
+        fi
+        log_success "No GPG key found, configured SSH signing with ${ssh_key}"
+        register_github_signing_key "$ssh_key"
+        return 0
+    fi
+
+    log_warning "No GPG or SSH key found: commits will fail to sign (commit.gpgsign = true)"
+    log_info "Import a GPG key, or create ~/.ssh/id_ed25519 and re-run ./install.sh --symlinks-only"
+}
+
 # Bootstrap yq if needed (required for manifest parsing)
 bootstrap_yq() {
     log_step "Checking for yq (required for manifest parsing)..."
@@ -439,6 +520,7 @@ main() {
 
     # Step 7: Configure Git credential helper
     configure_git_credentials
+    configure_git_signing
 
     # Step 8: Setup git hooks
     if command_exists lefthook; then
