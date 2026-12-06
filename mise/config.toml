@@ -182,8 +182,6 @@ env_shell_expand = true
 
 # Verbose output for debugging
 verbose = false
-# Automatically install missing tools
-always_keep_download = false
 # Use all CPU cores for compilation
 jobs = 4
 legacy_version_file = true
