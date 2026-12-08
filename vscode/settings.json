@@ -73,7 +73,7 @@
   "vim.hlsearch": true,
   "vim.leader": ",",
   "rubyLsp.formatter": "auto",
-  "editor.formatOnSaveMode": "modificationsIfAvailable",
+  "editor.formatOnSaveMode": "file",
   "files.trimTrailingWhitespace": true,
   "files.insertFinalNewline": true,
   "editor.rulers": [
@@ -99,7 +99,9 @@
     "statusBar.noFolderBackground": "#005f5f",
     "statusBar.debuggingBackground": "#005f5f",
     "statusBar.foreground": "#ffffff",
-    "statusBar.debuggingForeground": "#ffffff"
+    "statusBar.debuggingForeground": "#ffffff",
+    "statusBarItem.prominentBackground": "#005f5f",
+    "statusBarItem.prominentForeground": "#ffffff"
   },
   "debug.javascript.autoAttachFilter": "smart",
   "[handlebars]": {
@@ -141,7 +143,7 @@
   },
   "claudeCode.preferredLocation": "panel",
   "chat.viewSessions.orientation": "stacked",
-  "security.workspace.trust.untrustedFiles": "prompt",
+  "security.workspace.trust.untrustedFiles": "open",
   "workbench.secondarySideBar.defaultVisibility": "hidden",
   "makefile.configureOnOpen": false,
   "yaml.disableSchemaDetection": [

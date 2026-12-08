@@ -28,6 +28,8 @@
 	<true/>
 	<key>BracketedPasteMode</key>
 	<true/>
+	<key>ClaudeCodeWorkgroupUpsellSuppressed</key>
+	<true/>
 	<key>Custom Color Presets</key>
 	<dict>
 		<key>Gruvbox Dark</key>
