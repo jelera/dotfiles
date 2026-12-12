@@ -59,6 +59,13 @@ jobs:
           sudo chmod +x /usr/local/bin/yq
           yq --version
 
+      - name: Install mise and check-jsonschema
+        run: |
+          # Tests exercise the mise backend and JSON-schema manifest validation
+          curl -fsSL https://mise.run | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          pipx install check-jsonschema
+
       - name: Install BATS
         run: |
           # Install BATS 1.13.0 (matches local version)

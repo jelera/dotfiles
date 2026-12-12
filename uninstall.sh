@@ -124,7 +124,7 @@ create_backup() {
     if is_dry_run; then
         log_dry_run "Would backup: $file -> ${BACKUP_DIR}/${name}"
     else
-        cp -r "$file" "${BACKUP_DIR}/${name}" 2>/dev/null || true
+        cp -R "$file" "${BACKUP_DIR}/${name}" 2>/dev/null || true
         log_info "Backed up: $name"
     fi
 }

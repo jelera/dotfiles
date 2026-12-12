@@ -39,6 +39,17 @@ export MISE_CACHE_INITIALIZED=false
 # APT Cache Functions
 #
 
+# Fill an associative array (declared global) from stdin, one key per line.
+# Uses a single compound assignment instead of a per-line loop: a bash loop of
+# ~80k iterations is fast normally but ~100x slower under bats' DEBUG trap.
+# Usage: _cache_fill_assoc <array_name> < names
+_cache_fill_assoc() {
+    local array_name="$1" body
+    body=$(sed -e '/^$/d' -e "s/.*/['&']=1/" | tr '\n' ' ')
+    [[ -n "$body" ]] && eval "${array_name}+=( ${body} )"
+    return 0
+}
+
 # Initialize APT cache (ONE query per type)
 # Populates both installed and available package caches
 apt_cache_init() {
@@ -53,15 +64,11 @@ apt_cache_init() {
     fi
 
     # ONE dpkg-query call for all installed packages
-    while IFS= read -r pkg; do
-        [[ -n "$pkg" ]] && APT_INSTALLED_CACHE["$pkg"]=1
-    done < <(dpkg-query -W --no-pager -f='${Package}\n' 2>/dev/null)
+    _cache_fill_assoc APT_INSTALLED_CACHE < <(dpkg-query -W --no-pager -f='${Package}\n' 2>/dev/null)
 
     # ONE apt-cache call for all available packages
     if command -v apt-cache >/dev/null 2>&1; then
-        while IFS= read -r pkg; do
-            [[ -n "$pkg" ]] && APT_AVAILABLE_CACHE["$pkg"]=1
-        done < <(apt-cache pkgnames 2>/dev/null)
+        _cache_fill_assoc APT_AVAILABLE_CACHE < <(apt-cache pkgnames 2>/dev/null)
     fi
 
     APT_CACHE_INITIALIZED=true
@@ -115,6 +122,7 @@ apt_find_similar_cached() {
     fi
 
     local alternatives=()
+    local preferred=()   # Strategy 2 rename suggestions: ranked ahead of fuzzy matches
 
     # Strategy 1: Use apt-cache search (best results)
     if command -v apt-cache >/dev/null 2>&1; then
@@ -138,21 +146,20 @@ apt_find_similar_cached() {
         python-*)
             # python-X → python3-X
             local suffix="${needle#python-}"
-            alternatives+=("python3-${suffix}")
-            alternatives+=("python3.9-${suffix}")
-            alternatives+=("python3.10-${suffix}")
-            alternatives+=("python3.11-${suffix}")
-            alternatives+=("python3.12-${suffix}")
+            preferred=("python3-${suffix}" "python3.9-${suffix}" "python3.10-${suffix}" "python3.11-${suffix}" "python3.12-${suffix}")
+            alternatives+=("${preferred[@]}")
             ;;
         lib-*)
             # lib-X → libX, libX-dev
             local suffix="${needle#lib-}"
-            alternatives+=("lib${suffix}" "lib${suffix}-dev")
+            preferred=("lib${suffix}" "lib${suffix}-dev")
+            alternatives+=("${preferred[@]}")
             ;;
         *-dev)
             # X-dev → libX-dev
             local base="${needle%-dev}"
-            alternatives+=("lib${base}-dev")
+            preferred=("lib${base}-dev")
+            alternatives+=("${preferred[@]}")
             ;;
         *)
             ;;
@@ -161,13 +168,11 @@ apt_find_similar_cached() {
     # Strategy 3: Fuzzy search in cache (fallback)
     if [[ ${#alternatives[@]} -lt "$max_results" ]]; then
         # Search in associative array keys
-        local pkg
-        for pkg in "${!APT_AVAILABLE_CACHE[@]}"; do
-            # Match packages containing parts of the needle
-            if [[ "$pkg" == *"${needle#*-}"* ]] || [[ "$pkg" == *"$needle"* ]]; then
-                alternatives+=("$pkg")
-            fi
-        done
+        # Match packages containing parts of the needle (one grep, not a per-key loop)
+        local match
+        while IFS= read -r match; do
+            alternatives+=("$match")
+        done < <(printf '%s\n' "${!APT_AVAILABLE_CACHE[@]}" | grep -F -e "${needle#*-}" -e "$needle")
     fi
 
     # Filter out non-existent packages and remove duplicates
@@ -191,11 +196,10 @@ apt_find_similar_cached() {
     # Prioritize exact matches and close matches
     # Sort by relevance: exact prefix match > contains needle > other
     printf '%s\n' "${verified_alternatives[@]}" | \
-        awk -v needle="$needle" '
-            BEGIN {
-                # Exact match gets highest score
-                if ($0 == needle) { print "0 " $0; next }
-            }
+        awk -v needle="$needle" -v preferred="${preferred[*]}" '
+            BEGIN { n = split(preferred, p, " "); for (i = 1; i <= n; i++) want[p[i]] = 1 }
+            # Exact match or rename suggestion gets highest score
+            $0 == needle || ($0 in want) { print "0 " $0; next }
             # Starts with needle
             $0 ~ "^" needle { print "1 " $0; next }
             # Contains needle
@@ -351,10 +355,8 @@ brew_find_similar_cached() {
     # Sort by relevance
     printf '%s\n' "${verified_alternatives[@]}" | \
         awk -v needle="$needle" '
-            BEGIN {
-                # Exact match
-                if ($0 == needle) { print "0 " $0; next }
-            }
+            # Exact match
+            $0 == needle { print "0 " $0; next }
             # Starts with needle
             $0 ~ "^" needle { print "1 " $0; next }
             # Contains needle
