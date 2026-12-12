@@ -147,9 +147,12 @@ EOF
         skip "mise not installed"
     fi
 
-    # Check for a commonly installed tool via mise
-    # We'll use 'node' as it's often installed
-    if mise list | grep -q "node"; then
+    # Only meaningful if node is actually installed via mise. `mise list` also
+    # shows tools declared in a config but not installed, marked "(missing)"
+    # (e.g. on a fresh CI runner reading this repo's mise/config.toml).
+    local list_output
+    list_output=$(mise list node 2>/dev/null)
+    if echo "$list_output" | grep -q "node" && ! echo "$list_output" | grep -q "(missing)"; then
         run mise_check_installed "node"
         [ "$status" -eq 0 ]
     else

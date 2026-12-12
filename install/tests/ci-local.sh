@@ -3,7 +3,7 @@
 #
 # GitHub's ubuntu runner differs from a dev machine in ways that have hidden bugs
 # before: GNU awk (gawk) instead of mawk, a bare PATH (no mise shims / Homebrew),
-# and GNU parallel for `bats --jobs`. This script reproduces those, then runs the
+# an empty HOME (no installed mise tools), and GNU parallel for `bats --jobs`. This script reproduces those, then runs the
 # same commands as the workflow's `shellcheck` and `test` jobs.
 #
 # For a byte-for-byte run of the workflow in containers, use `make -f test.mk act`.
@@ -27,7 +27,9 @@ find_tool() {
 }
 
 TMP_BIN="$(mktemp -d)"
-trap 'rm -rf "$TMP_BIN"' EXIT
+# Empty HOME like a fresh runner: no installed mise tools, no personal config
+TMP_HOME="$(mktemp -d)"
+trap 'rm -rf "$TMP_BIN" "$TMP_HOME"' EXIT
 
 # Tools the workflow installs on the runner (bats, mikefarah yq, mise, check-jsonschema, shellcheck)
 for tool in bats yq mise check-jsonschema shellcheck; do
@@ -52,7 +54,7 @@ ln -s "$(command -v gawk)" "$TMP_BIN/awk"
 run_ci() {
     env -i \
         PATH="$TMP_BIN:/usr/local/bin:/usr/bin:/bin" \
-        HOME="$HOME" TERM="${TERM:-dumb}" CI=true GITHUB_ACTIONS=true \
+        HOME="$TMP_HOME" TERM="${TERM:-dumb}" CI=true GITHUB_ACTIONS=true \
         "$@"
 }
 
