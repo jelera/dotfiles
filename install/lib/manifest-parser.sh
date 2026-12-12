@@ -10,7 +10,6 @@ if ! command -v yq &>/dev/null; then
     echo "If you're running this script directly, install yq first:" >&2
     echo "  - Via mise:     mise install yq@latest" >&2
     echo "  - Via Homebrew: brew install yq" >&2
-    echo "  - Via apt:      sudo add-apt-repository ppa:rmescandon/yq && sudo apt install yq" >&2
     echo "" >&2
     return 1
 fi

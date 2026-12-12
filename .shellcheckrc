@@ -37,4 +37,4 @@ enable=require-double-brackets
 #
 # Bash 4+ is automatically installed during setup:
 #   - macOS: via Homebrew (/opt/homebrew/bin/bash or /usr/local/bin/bash)
-#   - Linux: Pre-installed (bash 5.1+ on Ubuntu 22.04/24.04)
+#   - Linux: Pre-installed (bash 5.1+ on Ubuntu 22.04/24.04/26.04)

@@ -7,12 +7,12 @@ UBUNTU_ENV_DIR="${DOTFILES_ENV_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" &&
 source "${UBUNTU_ENV_DIR}/linux"
 unset UBUNTU_ENV_DIR
 
-# Ubuntu-specific PostgreSQL paths
-if [[ -d "/usr/lib/postgresql/16/bin" ]]; then
-    export PATH="/usr/lib/postgresql/16/bin:$PATH"
-elif [[ -d "/usr/lib/postgresql/15/bin" ]]; then
-    export PATH="/usr/lib/postgresql/15/bin:$PATH"
+# Ubuntu-specific PostgreSQL paths (newest installed major version wins)
+_pg_bin="$(find /usr/lib/postgresql -mindepth 2 -maxdepth 2 -name bin 2>/dev/null | sort -V | tail -n1)"
+if [[ -n "$_pg_bin" ]]; then
+    export PATH="$_pg_bin:$PATH"
 fi
+unset _pg_bin
 
 # Snap bin directory (if snap is used, though we prefer not to)
 if [[ -d "/snap/bin" ]]; then

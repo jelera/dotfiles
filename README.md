@@ -8,7 +8,7 @@ Modern, modular dotfiles with [mise](https://mise.jdx.dev/) version management.
 - **Zinit** for fast zsh plugin loading
 - **Homebrew** with smart fallbacks (PPA → Apt → Flathub → Source)
 - **Secure secrets** management (`.env.local` with gitignore)
-- **Cross-platform** (macOS, Ubuntu/Kubuntu/Xubuntu 22.04/24.04 LTS)
+- **Cross-platform** (macOS, Ubuntu/Kubuntu/Xubuntu 22.04/24.04/26.04 LTS)
 
 ## Quick Start
 

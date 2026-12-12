@@ -102,16 +102,9 @@ echo "$OUTPUT"
 
 # ── copy to clipboard ─────────────────────────────────────────────────────────
 if [[ "$CLIPBOARD" -eq 1 ]]; then
-  if command -v pbcopy &>/dev/null; then
-    printf '%s' "$OUTPUT" | pbcopy
-    echo "  (copied to clipboard)" >&2
-  elif command -v xclip &>/dev/null; then
-    printf '%s' "$OUTPUT" | xclip -selection clipboard
-    echo "  (copied to clipboard)" >&2
-  elif command -v xsel &>/dev/null; then
-    printf '%s' "$OUTPUT" | xsel --clipboard --input
+  if command -v clip-copy &>/dev/null && printf '%s' "$OUTPUT" | clip-copy 2>/dev/null; then
     echo "  (copied to clipboard)" >&2
   else
-    echo "  (no clipboard tool found: install pbcopy/xclip/xsel)" >&2
+    echo "  (no clipboard tool found: install pbcopy/wl-clipboard/xclip/xsel)" >&2
   fi
 fi

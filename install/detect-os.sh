@@ -81,6 +81,10 @@ detect_os() {
 
             # Check for supported Ubuntu LTS versions
             case "$OS_VERSION" in
+                "26.04")
+                    log_success "$OS_NAME 26.04 LTS (Resolute Raccoon) - Fully supported"
+                    OS_CODENAME="resolute"
+                    ;;
                 "24.04")
                     log_success "$OS_NAME 24.04 LTS (Noble Numbat) - Fully supported"
                     OS_CODENAME="noble"
@@ -95,7 +99,7 @@ detect_os() {
                     ;;
                 *)
                     log_warning "$OS_NAME $OS_VERSION - May not be fully supported"
-                    log_warning "Recommended: Ubuntu 22.04 LTS or 24.04 LTS"
+                    log_warning "Recommended: Ubuntu 22.04, 24.04 or 26.04 LTS"
                     OS_CODENAME="${VERSION_CODENAME:-unknown}"
                     ;;
             esac
@@ -113,9 +117,9 @@ detect_os() {
         else
             log_error "Unsupported Linux distribution: $ID"
             log_error "This script supports:"
-            log_error "  - Ubuntu 22.04/24.04 LTS"
-            log_error "  - Kubuntu 22.04/24.04 LTS"
-            log_error "  - Xubuntu 22.04/24.04 LTS"
+            log_error "  - Ubuntu 22.04/24.04/26.04 LTS"
+            log_error "  - Kubuntu 22.04/24.04/26.04 LTS"
+            log_error "  - Xubuntu 22.04/24.04/26.04 LTS"
             log_error "  - macOS (latest 2 versions)"
             return 1
         fi

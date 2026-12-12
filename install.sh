@@ -64,6 +64,7 @@ Supported Platforms:
   - macOS (latest 2 versions)
   - Ubuntu 22.04 LTS
   - Ubuntu 24.04 LTS
+  - Ubuntu 26.04 LTS
 EOF
 }
 
@@ -364,24 +365,9 @@ bootstrap_yq() {
         fi
     fi
 
-    # Try apt (Ubuntu/Debian)
-    if command_exists apt-get; then
-        log_info "Installing yq via apt..."
-        # Use the official yq PPA for Ubuntu
-        if sudo add-apt-repository -y ppa:rmescandon/yq 2>/dev/null && \
-           sudo apt-get update && \
-           sudo apt-get install -y yq; then
-            log_success "yq installed via apt"
-            return 0
-        else
-            log_warning "Failed to install yq via apt"
-        fi
-    fi
-
-    log_error "Cannot bootstrap yq - no package manager available"
+    log_error "Cannot bootstrap yq - neither mise nor Homebrew is available"
     log_error "Please install yq manually:"
-    log_error "  - macOS: brew install yq"
-    log_error "  - Ubuntu: sudo add-apt-repository ppa:rmescandon/yq && sudo apt install yq"
+    log_error "  - macOS/Linux: brew install yq (https://github.com/mikefarah/yq#macos--linux-via-homebrew)"
     log_error "  - Or download from: https://github.com/mikefarah/yq/releases"
     return 1
 }

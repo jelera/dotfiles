@@ -15,6 +15,13 @@ packages:
     apt:
       package: xclip
 
+  wl-clipboard:
+    category: core_utils
+    description: "Wayland clipboard utilities (wl-copy/wl-paste), used by bin/clip-copy"
+    platforms: ["ubuntu"]
+    apt:
+      package: wl-clipboard
+
   keyd:
     category: core_utils
     description: "Key remapping daemon (Caps Lock -> Esc/Ctrl, see config/keyd)"

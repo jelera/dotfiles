@@ -4,7 +4,7 @@ Guidance for AI assistants (Claude Code, Copilot, etc.) working in this reposito
 
 ## Repository Overview
 
-Modern dotfiles setup using **mise** for version management, **Zinit** for zsh plugins, with cross-platform support (macOS, Ubuntu/Kubuntu/Xubuntu 22.04/24.04 LTS).
+Modern dotfiles setup using **mise** for version management, **Zinit** for zsh plugins, with cross-platform support (macOS, Ubuntu/Kubuntu/Xubuntu 22.04/24.04/26.04 LTS).
 
 **Repository**: https://github.com/jelera/dotfiles
 
@@ -16,9 +16,9 @@ Modern dotfiles setup using **mise** for version management, **Zinit** for zsh p
 
 ### Supported Platforms
 - **macOS**: Latest 2 major versions (Ventura 13+, Sequoia 15+)
-- **Ubuntu**: 22.04 LTS (Jammy), 24.04 LTS (Noble)
-- **Kubuntu**: 22.04 LTS (Jammy), 24.04 LTS (Noble)
-- **Xubuntu**: 22.04 LTS (Jammy), 24.04 LTS (Noble)
+- **Ubuntu**: 22.04 LTS (Jammy), 24.04 LTS (Noble), 26.04 LTS (Resolute)
+- **Kubuntu**: 22.04 LTS (Jammy), 24.04 LTS (Noble), 26.04 LTS (Resolute)
+- **Xubuntu**: 22.04 LTS (Jammy), 24.04 LTS (Noble), 26.04 LTS (Resolute)
 
 ## Installation
 
@@ -1229,9 +1229,9 @@ grep -r "dotfiles" ~/.bashrc ~/.zshrc
 - Uses `pbcopy` for clipboard (tmux, zsh)
 - PostgreSQL via Postgres.app or Homebrew
 
-### Ubuntu/Kubuntu/Xubuntu 22.04/24.04
+### Ubuntu/Kubuntu/Xubuntu 22.04/24.04/26.04
 - Homebrew installed to `/home/linuxbrew/.linuxbrew`
-- Uses `xclip` for clipboard (all variants)
+- Uses `bin/clip-copy` for clipboard (picks `wl-copy` on Wayland, else `xclip`/`xsel`; tmux and `csv_column_to_list` use it)
 - Requires `build-essential` for compilation
 - **Desktop-specific notes:**
   - **Ubuntu (GNOME)**: Full GNOME integration, gnome-keyring
