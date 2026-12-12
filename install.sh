@@ -28,6 +28,7 @@ INSTALL_HOMEBREW=true
 INSTALL_PACKAGES=true
 INSTALL_MISE=true
 INSTALL_LANGUAGES=true
+INSTALL_DOCKER=false   # opt-in: --with-docker
 CREATE_SYMLINKS=true
 SKIP_CONFIRMATION=false
 DRY_RUN=false
@@ -48,6 +49,7 @@ Options:
   --no-mise              Skip mise installation
   --no-languages         Skip language runtime installation
   --no-symlinks          Skip symlinking dotfiles
+  --with-docker          Also install Docker (opt-in; needed to run CI locally with act)
   --symlinks-only        Only create symlinks (skip everything else)
   --dry-run              Show what would be done without making changes
   -y, --yes              Skip confirmation prompts
@@ -95,11 +97,16 @@ while [[ $# -gt 0 ]]; do
             CREATE_SYMLINKS=false
             shift
             ;;
+        --with-docker)
+            INSTALL_DOCKER=true
+            shift
+            ;;
         --symlinks-only)
             INSTALL_HOMEBREW=false
             INSTALL_PACKAGES=false
             INSTALL_MISE=false
             INSTALL_LANGUAGES=false
+            INSTALL_DOCKER=false
             CREATE_SYMLINKS=true
             shift
             ;;
@@ -466,6 +473,13 @@ main() {
         fi
     else
         log_info "Skipping package installation"
+    fi
+
+    # Step 2.5: Docker (opt-in via --with-docker)
+    if [[ "$INSTALL_DOCKER" == "true" ]]; then
+        # shellcheck source=./install/docker.sh
+        source "${SCRIPT_DIR}/install/docker.sh"
+        install_docker || log_warning "Docker installation had issues (continuing)"
     fi
 
     # Step 3: Install mise binary

@@ -228,6 +228,9 @@ print_installation_plan() {
     echo "     - Erlang (latest)"
     echo "     - Elixir (latest)"
     echo "  5. Dotfiles (bash, zsh, git, tmux, etc.)"
+    if [[ "${INSTALL_DOCKER:-false}" == "true" ]]; then
+        echo "  6. Docker (--with-docker)"
+    fi
     echo ""
 
     if [[ "$OS" == "ubuntu" ]]; then

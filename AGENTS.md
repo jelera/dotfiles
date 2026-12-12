@@ -481,7 +481,7 @@ make -f test.mk act
 ```
 
 - `ci-local` needs `gawk` and `parallel` (both in `install/manifests/common.yaml`, so the installer provides them; manually: `sudo apt install -y gawk parallel` / `brew install gawk parallel`)
-- `make act` runs the `shellcheck` then `test` jobs (act honors only one `-j` per run). It needs Docker (`sudo apt install -y docker.io && sudo usermod -aG docker "$USER"`, then log out/in); `.actrc` selects the runner image. The `gitleaks` job is skipped (needs a license secret).
+- `make act` runs the `shellcheck` then `test` jobs (act honors only one `-j` per run). It needs Docker, which is opt-in: `./install.sh --with-docker` (apt `docker.io` on Ubuntu, Docker Desktop cask on macOS; asks before adding you to the `docker` group, then log out/in); `.actrc` selects the runner image. The `gitleaks` job is skipped (needs a license secret).
 - Why: the runner uses GNU awk (not mawk), has no mise/Homebrew on `PATH`, and apt's `yq` is the wrong tool. These caused CI-only failures.
 
 **Framework**: BATS (Bash Automated Testing System)
