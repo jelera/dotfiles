@@ -154,7 +154,7 @@ ci-local: ## Run CI checks locally in a runner-like env (gawk, bare PATH)
 
 act: ## Run the real GitHub workflow in containers with act (needs docker)
 	@command -v act >/dev/null 2>&1 || { echo "❌ act not found: mise install act"; exit 1; }
-	@act -j shellcheck -j test
+	@act -j shellcheck && act -j test
 
 test-shellcheck: ## Verify shellcheck configuration and run on all scripts
 	@echo "🧪 Testing shellcheck configuration..."
