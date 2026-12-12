@@ -127,6 +127,24 @@ packages:
     homebrew:
       package: zsh
 
+  gawk:
+    category: core_utils
+    description: "GNU awk - matches the CI runner's awk (macOS/Ubuntu default differs)"
+    priority: ["apt", "homebrew"]
+    apt:
+      package: gawk
+    homebrew:
+      package: gawk
+
+  parallel:
+    category: core_utils
+    description: "GNU parallel - required by 'bats --jobs' in the test suite"
+    priority: ["apt", "homebrew"]
+    apt:
+      package: parallel
+    homebrew:
+      package: parallel
+
   # === Monitoring Tools ===
 
   htop:

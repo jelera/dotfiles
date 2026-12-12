@@ -48,6 +48,7 @@ lazygit = "latest"
 delta = "latest"
 gitleaks = "latest"
 lefthook = "latest"
+act = "latest"             # Run GitHub Actions workflows locally (needs docker)
 
 # ===== Development Tools =====
 # Essential dev utilities

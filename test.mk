@@ -13,7 +13,7 @@
 .PHONY: test test-all test-parser test-backends test-integration test-watch \
         test-verbose test-clean test-serial test-debug test-fast test-benchmark \
         test-backend-apt test-backend-homebrew test-backend-mise test-backend-ppa \
-        test-shellcheck help
+        test-shellcheck ci-local act help
 
 # Bats executable path (try mise first, fall back to system)
 BATS ?= $(shell if [ -f ~/.local/share/mise/installs/bats/1.13.0/bats-core-1.13.0/bin/bats ]; then \
@@ -148,6 +148,13 @@ test-coverage: ## Show test coverage summary
 	@echo ""
 	@echo "✨ Manifest-based installation system is COMPLETE!"
 	@echo ""
+
+ci-local: ## Run CI checks locally in a runner-like env (gawk, bare PATH)
+	@bash $(TEST_DIR)/ci-local.sh
+
+act: ## Run the real GitHub workflow in containers with act (needs docker)
+	@command -v act >/dev/null 2>&1 || { echo "❌ act not found: mise install act"; exit 1; }
+	@act -j shellcheck -j test
 
 test-shellcheck: ## Verify shellcheck configuration and run on all scripts
 	@echo "🧪 Testing shellcheck configuration..."
