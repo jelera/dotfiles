@@ -149,6 +149,12 @@ apt_install_package() {
 
     # Install packages (apt is idempotent - skips already installed packages)
     if [[ "$dry_run" = "true" ]]; then
+        local pkg_name
+        for pkg_name in "${packages_array[@]}"; do
+            if dpkg -s "$pkg_name" >/dev/null 2>&1; then
+                echo "[DRY RUN] $pkg_name is already installed"
+            fi
+        done
         echo "[DRY RUN] Would install APT packages: ${packages_array[*]}"
         echo "[DRY RUN] Command: sudo apt install -y ${packages_array[*]}"
         return 0

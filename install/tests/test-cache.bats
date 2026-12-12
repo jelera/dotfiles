@@ -34,8 +34,8 @@ teardown() {
         skip "apt/dpkg not available"
     fi
 
-    run apt_cache_init
-    assert_success
+    # Call directly (not via `run`, which uses a subshell and would discard state)
+    apt_cache_init
 
     # Cache should be marked as initialized
     [[ "$APT_CACHE_INITIALIZED" == "true" ]]

@@ -46,10 +46,18 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y bash parallel yq
+          sudo apt-get install -y bash parallel
 
           # Verify Bash 4+ is available
           bash --version
+
+      - name: Install yq (mikefarah)
+        run: |
+          # apt's "yq" is the unrelated Python wrapper; the manifest parser needs mikefarah/yq v4
+          sudo curl -fsSL -o /usr/local/bin/yq \
+            https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
+          sudo chmod +x /usr/local/bin/yq
+          yq --version
 
       - name: Install BATS
         run: |

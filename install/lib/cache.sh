@@ -55,7 +55,7 @@ apt_cache_init() {
     # ONE dpkg-query call for all installed packages
     while IFS= read -r pkg; do
         [[ -n "$pkg" ]] && APT_INSTALLED_CACHE["$pkg"]=1
-    done < <(dpkg-query -W --no-paging -f='${Package}\n' 2>/dev/null)
+    done < <(dpkg-query -W --no-pager -f='${Package}\n' 2>/dev/null)
 
     # ONE apt-cache call for all available packages
     if command -v apt-cache >/dev/null 2>&1; then
