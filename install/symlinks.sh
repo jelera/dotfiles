@@ -355,10 +355,12 @@ symlink_keyd_config() {
         sudo ln -sf "${DOTFILES_DIR}/config/keyd/default.conf" /etc/keyd/default.conf
         log_success "Linked keyd config to /etc/keyd/default.conf"
 
-        # Reload keyd if it's running
-        if systemctl is-active --quiet keyd; then
+        # Enable at boot and (re)start so the new config takes effect
+        if sudo systemctl enable --now keyd 2>/dev/null; then
             sudo systemctl restart keyd
-            log_success "Restarted keyd service"
+            log_success "Enabled and restarted keyd service"
+        else
+            log_info "Could not enable keyd service; run: sudo systemctl enable --now keyd"
         fi
     else
         # Need password for sudo

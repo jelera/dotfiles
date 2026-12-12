@@ -942,7 +942,7 @@ See `config/ghostty/README.md` for detailed documentation, customization options
 
 **Installation:**
 
-keyd must be installed separately before the dotfiles can configure it:
+keyd is installed automatically via the Ubuntu manifest (`install/manifests/ubuntu.yaml`). To install it manually:
 
 ```bash
 # Ubuntu 25.04+ (official repositories)

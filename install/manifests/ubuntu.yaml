@@ -15,6 +15,13 @@ packages:
     apt:
       package: xclip
 
+  keyd:
+    category: core_utils
+    description: "Key remapping daemon (Caps Lock -> Esc/Ctrl, see config/keyd)"
+    platforms: ["ubuntu"]
+    apt:
+      package: keyd
+
   # === System Libraries ===
 
   build-essential:
