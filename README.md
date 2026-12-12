@@ -12,19 +12,27 @@ Modern, modular dotfiles with [mise](https://mise.jdx.dev/) version management.
 
 ## Quick Start
 
+One-liner (requires the `gh` CLI):
+
 ```bash
-# One-liner install (requires gh CLI)
 gh repo clone jelera/dotfiles ~/.config/dotfiles && ~/.config/dotfiles/install.sh
+```
 
-# Or manual clone
-git clone https://github.com/jelera/dotfiles.git ~/.config/dotfiles
-cd ~/.config/dotfiles
-./install.sh
+Or clone manually:
 
-# Minimal (no languages)
+```bash
+git clone https://github.com/jelera/dotfiles.git ~/.config/dotfiles && cd ~/.config/dotfiles && ./install.sh
+```
+
+Minimal install (no languages):
+
+```bash
 ./install.sh --minimal
+```
 
-# Symlinks only
+Symlinks only:
+
+```bash
 ./install.sh --symlinks-only
 ```
 
